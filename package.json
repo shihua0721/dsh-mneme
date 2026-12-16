@@ -1,0 +1,43 @@
+{
+  "name": "@shihua0721/dsh-mneme",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Mneme — DSH 长期记忆、画像、纠错与回查",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./src/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./src/cordis.patch.yml"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./src/cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/shihua0721/dsh-mneme#readme",
+  "bugs": {
+    "url": "https://github.com/shihua0721/dsh-mneme/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shihua0721/dsh-mneme.git"
+  },
+  "keywords": [
+    "dsh",
+    "mneme",
+    "memory",
+    "sqlite",
+    "cordis"
+  ],
+  "engines": {
+    "node": "^22.13.0 || >=23.4.0"
+  }
+}
