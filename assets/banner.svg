@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+  <title id="t">Mneme</title>
+  <desc id="d">Long-term memory for DeepSeek Harness. Five drawers: user, relation, assistant, experience, recent.</desc>
+  <defs>
+    <pattern id="mea" width="24" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 11H4V3H12V8H8V5" fill="none" stroke="#c9a45c" stroke-width="1.3"/>
+      <path d="M12 11H16V3H24" fill="none" stroke="#c9a45c" stroke-width="1.3"/>
+    </pattern>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1522"/>
+      <stop offset="1" stop-color="#151c2c"/>
+    </linearGradient>
+    <clipPath id="clip"><rect width="1280" height="320" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1280" height="320" fill="url(#bg)"/>
+    <g fill="none" stroke="#c9a45c" stroke-opacity=".16">
+      <circle cx="1130" cy="40" r="60"/>
+      <circle cx="1130" cy="40" r="105"/>
+      <circle cx="1130" cy="40" r="155"/>
+      <circle cx="1130" cy="40" r="210"/>
+      <circle cx="1130" cy="40" r="270" stroke-dasharray="2 6"/>
+    </g>
+    <rect x="48" y="40" width="1184" height="12" fill="url(#mea)" opacity=".7"/>
+    <rect x="48" y="268" width="1184" height="12" fill="url(#mea)" opacity=".7"/>
+    <text x="64" y="160" font-family="Georgia,'Times New Roman',serif" font-size="104" font-weight="600" letter-spacing="6" fill="#e8e2d3">Mneme<tspan fill="#c9a45c" dx="6">·</tspan></text>
+    <text x="68" y="205" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="21" letter-spacing="3" fill="#8d97ae">LONG-TERM MEMORY FOR DEEPSEEK HARNESS</text>
+    <text x="68" y="240" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" letter-spacing="1" fill="#c9a45c" fill-opacity=".9">source-attributed  ·  correctable  ·  safe by default</text>
+    <g transform="translate(800 96)">
+      <rect width="80" height="120" rx="8" fill="#151c2c" stroke="#2a3550"/>
+      <rect x="28" y="8" width="24" height="3" rx="1.5" fill="#2a3550"/>
+      <text x="10" y="58" font-family="Georgia,'Times New Roman',serif" font-size="34" fill="#e8e2d3">01</text>
+      <text x="10" y="86" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8d97ae">user</text>
+      <text x="10" y="108" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1" fill="#5f6a84">DRAWER 01</text>
+    </g>
+    <g transform="translate(888 96)">
+      <rect width="80" height="120" rx="8" fill="#151c2c" stroke="#2a3550"/>
+      <rect x="28" y="8" width="24" height="3" rx="1.5" fill="#2a3550"/>
+      <text x="10" y="58" font-family="Georgia,'Times New Roman',serif" font-size="34" fill="#e8e2d3">02</text>
+      <text x="10" y="86" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8d97ae">relation</text>
+      <text x="10" y="108" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1" fill="#5f6a84">DRAWER 02</text>
+    </g>
+    <g transform="translate(976 96)">
+      <rect width="80" height="120" rx="8" fill="#151c2c" stroke="#2a3550"/>
+      <rect x="28" y="8" width="24" height="3" rx="1.5" fill="#2a3550"/>
+      <text x="10" y="58" font-family="Georgia,'Times New Roman',serif" font-size="34" fill="#e8e2d3">03</text>
+      <text x="10" y="86" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8d97ae">assistant</text>
+      <text x="10" y="108" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1" fill="#5f6a84">DRAWER 03</text>
+    </g>
+    <g transform="translate(1064 96)">
+      <rect width="80" height="120" rx="8" fill="#151c2c" stroke="#2a3550"/>
+      <rect x="28" y="8" width="24" height="3" rx="1.5" fill="#2a3550"/>
+      <text x="10" y="58" font-family="Georgia,'Times New Roman',serif" font-size="34" fill="#e8e2d3">04</text>
+      <text x="10" y="86" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8d97ae">experience</text>
+      <text x="10" y="108" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1" fill="#5f6a84">DRAWER 04</text>
+    </g>
+    <g transform="translate(1152 96)">
+      <rect width="80" height="120" rx="8" fill="#151c2c" stroke="#2a3550"/>
+      <rect x="28" y="8" width="24" height="3" rx="1.5" fill="#2a3550"/>
+      <text x="10" y="58" font-family="Georgia,'Times New Roman',serif" font-size="34" fill="#e8e2d3">05</text>
+      <text x="10" y="86" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#8d97ae">recent</text>
+      <text x="10" y="108" font-family="ui-monospace,Menlo,monospace" font-size="9" letter-spacing="1" fill="#5f6a84">DRAWER 05</text>
+    </g>
+  </g>
+</svg>

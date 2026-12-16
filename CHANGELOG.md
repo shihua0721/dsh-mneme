@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - Standalone in-memory example (`examples/minimal.mjs`), core unit tests (`test/mneme.test.mjs`), and simulated host security tests (`test/security.test.mjs`).
 - Bilingual documentation (`README.md`, `README.zh-CN.md`).
 - GitHub Actions workflow that runs the offline tests and the minimal example on Node.js 24 (`.github/workflows/test.yml`).
+- Documentation: banner, synthetic-data screenshots (from the static UI prototype) and an architecture diagram in the README.
 
 ### Changed
 

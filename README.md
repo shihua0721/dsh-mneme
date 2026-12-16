@@ -1,6 +1,16 @@
-# Mneme
+<p align="center">
+  <img src="assets/banner.svg" alt="Mneme: long-term memory for DeepSeek Harness" width="100%">
+</p>
 
-[简体中文](README.zh-CN.md)
+<p align="center">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-c9a45c"></a>
+  <a href="https://github.com/shihua0721/dsh-mneme/actions/workflows/test.yml"><img alt="tests" src="https://github.com/shihua0721/dsh-mneme/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="npm dependencies: 0" src="https://img.shields.io/badge/npm%20dependencies-0-3c873a">
+  <img alt="tested on Node.js 24" src="https://img.shields.io/badge/tested%20on-Node.js%2024-3c873a">
+  <img alt="status: pre-release" src="https://img.shields.io/badge/status-pre--release-d98c3f">
+</p>
+
+<p align="center"><b>English</b> · <a href="README.zh-CN.md">简体中文</a></p>
 
 A long-term memory plugin for DSH. It organizes source-attributed notes into five categories — user (`用户`), relationship (`关系`), assistant (`助手`), experience (`经验`), and recent (`近期`) — recalls details on demand, and injects compiled summaries into subsequent conversation context. Users can correct or revoke individual entries without asking the model to regenerate the entire profile.
 
@@ -9,6 +19,58 @@ A long-term memory plugin for DSH. It organizes source-attributed notes into fiv
 This is an early pre-release (v0.1.0) and is not published to npm. No npm dependencies are required. The standalone example and tests use Node.js only; the full plugin requires DSH along with its host services and Web runtime.
 
 **Read the [Privacy Notice](#privacy-notice) before enabling.** Intended strictly for single-user trusted environments. Background processing is disabled by default; the main conversation may still send recalled entries and compiled profiles to the host-selected model.
+
+## Why Mneme
+
+- **Memory you can audit.** Notes keep their source and a short verbatim quote (up to 180 characters) of the owner's message. Recall shows where a fact came from, and revisions are kept.
+- **Memory you can fix.** Correct or revoke a single entry without regenerating the whole profile. A revoked topic cannot be silently written back by later runs.
+- **Safe by default.** Background model processing stays off until you configure providers and pick a model. Single-user trust boundary, owner-only management API, best-effort sensitive-field filtering, retry limits and a daily call cap.
+- **Small and dependency-free.** Built on Node's built-in `node:sqlite`. No npm dependencies, 12 offline tests.
+
+## The five drawers
+
+| № | Drawer | What it holds |
+| --- | --- | --- |
+| 01 | User (`用户`) | Stable facts, preferences and boundaries of the owner. |
+| 02 | Relationship (`关系`) | Forms of address, agreed customs and shared history between the owner and the assistant. |
+| 03 | Assistant (`助手`) | Interaction feedback: how the owner wants the assistant to speak and act. Not a fixed persona. |
+| 04 | Experience (`经验`) | Verified, reusable know-how. The profile lists only topic keywords; details are recalled on demand. |
+| 05 | Recent (`近期`) | Important recent situations or decisions. They fade out after 14 days. |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A["Your message"] --> B{"Source check<br/>owner · short · not quoted · not sensitive"}
+  B -->|pass| C["mneme_submit<br/>or optional background backfill"]
+  C --> D[("SQLite<br/>notes · quotes · revisions")]
+  D --> E["Compile five profiles<br/>within a byte budget"]
+  E --> F["Injected context"]
+  F --> G["Main model"]
+  G -->|mneme_recall| D
+  G -->|mneme_correct · mneme_expire| D
+  H["Settings page<br/>(owner only)"] -->|review · correct · revoke| D
+```
+
+Recall is keyword-based, not vector search, and topic blocking is not semantic de-duplication.
+
+## Screenshots
+
+<table>
+  <tr>
+    <td><img src="assets/overview-dark.png" alt="Overview: five drawers and the context injected today"></td>
+    <td><img src="assets/entries-dark.png" alt="Entries list with search and category filters"></td>
+  </tr>
+</table>
+
+<details>
+<summary>Light theme</summary>
+
+<img src="assets/overview-light.png" alt="Overview in the light theme">
+
+</details>
+
+<sub>Rendered from the static UI prototype with synthetic example data. The settings page in `src/client.js` follows the same layout. The UI is currently Chinese-only.</sub>
 
 ## Try Locally First
 

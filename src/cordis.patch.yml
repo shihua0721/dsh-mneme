@@ -1,0 +1,4 @@
+- insert:
+    - id: mneme
+      name: '@shihua0721/dsh-mneme'
+      config: {}

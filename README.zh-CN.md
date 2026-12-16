@@ -1,4 +1,16 @@
-# Mneme
+<p align="center">
+  <img src="assets/banner.svg" alt="Mneme: long-term memory for DeepSeek Harness" width="100%">
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-c9a45c"></a>
+  <a href="https://github.com/shihua0721/dsh-mneme/actions/workflows/test.yml"><img alt="tests" src="https://github.com/shihua0721/dsh-mneme/actions/workflows/test.yml/badge.svg"></a>
+  <img alt="npm dependencies: 0" src="https://img.shields.io/badge/npm%20dependencies-0-3c873a">
+  <img alt="tested on Node.js 24" src="https://img.shields.io/badge/tested%20on-Node.js%2024-3c873a">
+  <img alt="status: pre-release" src="https://img.shields.io/badge/status-pre--release-d98c3f">
+</p>
+
+<p align="center"><a href="README.md">English</a> · <b>简体中文</b></p>
 
 DSH 的长期记忆插件。它把有来源的记录分为用户、关系、助手、经验和近期五类，按需回查细节，并将摘要放入后续对话的上下文。用户可以纠正或撤销条目，不需要让模型重新生成整份画像。
 
@@ -7,6 +19,58 @@ DSH 的长期记忆插件。它把有来源的记录分为用户、关系、助�
 这是早期预发布版本 0.1.0，未发布到 npm。无需安装 npm 依赖。独立示例和测试只使用 Node.js；完整插件需要 DSH 及其提供的服务和 Web 运行时。
 
 **启用前请读[隐私声明](#隐私声明)。** 仅面向单人可信环境。后台处理默认关闭；主对话仍可能把回查内容和画像发送给宿主所选模型。
+
+## 为什么用 Mneme
+
+- **记忆可审计。** 条目保留来源和本人消息中的一小段逐字原话（最多 180 字）。回查时能看到出处，修订历史也会保留。
+- **记忆可纠正。** 可以单独纠正或撤销一条，不必重新生成整份画像。被撤销的主题不会被后续任务悄悄写回。
+- **默认安全。** 后台模型处理默认关闭，配置服务商并选定模型后才会启用。单用户信任边界，管理接口仅限 owner，敏感字段过滤（尽力而为），有重试上限和每日调用上限。
+- **小而无依赖。** 基于 Node 内置的 `node:sqlite`，无 npm 依赖，12 项离线测试。
+
+## 五个抽屉
+
+| № | 抽屉 | 存放什么 |
+| --- | --- | --- |
+| 01 | 用户 | 本人长期有效的事实、偏好与边界。 |
+| 02 | 关系 | 本人与助手之间的称呼、约定和共同经历。 |
+| 03 | 助手 | 互动形成的反馈：本人希望助手怎样说话和做事。不是固定人设。 |
+| 04 | 经验 | 经过验证、可复用的做法。画像里只列主题关键词，细节按需回查。 |
+| 05 | 近期 | 重要的近况或决定，14 天后淡出。 |
+
+## 工作方式
+
+```mermaid
+flowchart LR
+  A["你的消息"] --> B{"来源检查<br/>本人 · 短 · 非引文 · 非敏感"}
+  B -->|通过| C["mneme_submit<br/>或可选的后台补记"]
+  C --> D[("SQLite<br/>条目 · 原话 · 修订")]
+  D --> E["编译五类画像<br/>受字节预算限制"]
+  E --> F["注入上下文"]
+  F --> G["主对话模型"]
+  G -->|mneme_recall| D
+  G -->|mneme_correct · mneme_expire| D
+  H["设置页（仅 owner）"] -->|复核 · 纠正 · 撤销| D
+```
+
+回查基于关键词，不是向量检索；主题阻断也不是跨主题的语义去重。
+
+## 界面预览
+
+<table>
+  <tr>
+    <td><img src="assets/overview-dark.png" alt="总览：五个抽屉和今日注入的上下文"></td>
+    <td><img src="assets/entries-dark.png" alt="条目列表：搜索与分类筛选"></td>
+  </tr>
+</table>
+
+<details>
+<summary>浅色主题</summary>
+
+<img src="assets/overview-light.png" alt="浅色主题下的总览">
+
+</details>
+
+<sub>截图由静态界面原型和合成示例数据渲染。`src/client.js` 中的设置页遵循同样的布局。界面目前只有中文。</sub>
 
 ## 先在本地试用
 
