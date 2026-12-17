@@ -270,9 +270,9 @@ export function apply(ctx, options={}){
  })
  const status=()=>({config,stats:q.stats(),counts:kinds.map(k=>[k,s.all().filter(x=>x.kind===k).length]),metrics:db.prepare('SELECT model,count(*) turns,sum(submitted>0) submitted,sum(rejected) rejected,sum(filled) filled,max(bytes) bytes FROM signals GROUP BY model').all()})
  const dispatch=management({s,profiles,status,config:()=>config,changed})
- ctx.inject(['connection','webServer'],c=>c.webServer.register({kind:'prefix',path:'/api/mneme',handler:async(req,res)=>{
+ ctx.inject(['connection','webServer'],c=>c.webServer.register({kind:'prefix',path:'/api/mneme',handler:async(req,res,peer)=>{
  const send=(n,data)=>{res.writeHead(n,{'content-type':'application/json','cache-control':'no-store'});res.end(JSON.stringify(data))}
- try{const auth=c.connection.admit(req);if(!auth||auth.rejection||auth.peer?.principal?.kind!=='owner'||req.headers['x-mneme']!=='1')return send(403,{})
+ try{const auth=peer?{peer}:c.connection.admit(req);if(!auth||auth.rejection||auth.peer?.principal?.kind!=='owner'||req.headers['x-mneme']!=='1')return send(403,{})
  const path=req.url.split('?')[0];if(path!=='/api/mneme'){
   if(!path.startsWith('/api/mneme/'))return send(404,{})
   return await dispatch(path.slice('/api/mneme'.length),req,send)

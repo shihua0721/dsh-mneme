@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.1] - 2026-12-17 (pre-release)
+
+### Fixed
+
+- DSH 0.3 compatibility: the `/api/mneme` management routes called `connection.admit(req)`, which DSH 0.3 refuses for plugins that did not declare the dependency (`cannot get property "connection.authentication" without inject`). Every settings-page request therefore returned HTTP 500 and the page showed a read failure. The route now uses the Peer that the web server has already authenticated and passes to the handler, and still requires an owner Peer plus the `X-Mneme` header. `connection.admit` is kept only as a fallback for hosts that pass no Peer (`src/index.js`).
+
+### Tests
+
+- Added `test/peer.test.mjs` (2 tests): an owner Peer is accepted while `admit()` throws; a non-owner Peer and a missing `X-Mneme` header are refused with 403. 23 tests in total.
+
+### Documentation
+
+- README compatibility table now lists DSH `0.3.0-rc.3` (use 0.2.1 or newer).
+
 ## [0.2.0] - 2026-12-17 (pre-release)
 
 ### Added

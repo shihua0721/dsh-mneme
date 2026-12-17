@@ -23,7 +23,7 @@
 > For daily use, it's a transparent memory dashboard that stays silent in the background until you turn it on; for tinkerers — **zero npm dependencies, built-in SQLite, 6 readable source files ready to hack on.**
 
 > [!NOTE]
-> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.2.0`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
+> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.2.1`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
 
 ---
 
@@ -40,7 +40,7 @@ No vector database. No mystery edits. No background API calls unless you explici
 - **Compact context, less token waste** — Five drawers compile into a tight summary budget (`400–2000` bytes, default `1800`). Experience notes list topic keywords only and pull full details on demand.
 - **Picky about what it saves** — Long messages (over 500 characters), code blocks, links, and forwarded quotes are skipped automatically so pasted clutter won't pollute your profile.
 - **Silent by default, capped when on** — Background model calls stay off until you allow `providers` and save a chosen model as the owner. Includes basic secret filtering, exponential backoff, retry limits, and a UTC daily call cap.
-- **Zero npm dependencies** — Runs straight on Node.js's built-in `node:sqlite`, with 21 offline tests that finish in under a second.
+- **Zero npm dependencies** — Runs straight on Node.js's built-in `node:sqlite`, with 23 offline tests that finish in under a second.
 
 ## Preview
 
@@ -96,15 +96,16 @@ node --test
 ```
 
 - [examples/minimal.mjs](examples/minimal.mjs) submits a synthetic chart preference in memory, updates it, revokes it, and outputs `0` matches left.
-- `node --test` runs 21 offline tests (core storage plus simulated host security checks — not a substitute for real end-to-end DSH testing).
+- `node --test` runs 23 offline tests (core storage plus simulated host security checks — not a substitute for real end-to-end DSH testing).
 
 ## Compatibility
 
 | Component | Version | Status |
 | --- | --- | --- |
-| Node.js | `^22.13.0 \|\| >=23.4.0` | Verified on `24.23.0` (example + 21 offline tests). Some versions may print an experimental SQLite warning. |
+| Node.js | `^22.13.0 \|\| >=23.4.0` | Verified on `24.23.0` (example + 23 offline tests). Some versions may print an experimental SQLite warning. |
 | DSH | `0.2.2-rc.5` | The author's private build runs here. This open-source release has passed offline tests only; full DSH install is **unverified**. |
-| DSH `0.3.0-rc.3` & others | — | Not tested. |
+| DSH `0.3.0-rc.3` | `0.2.1`+ | The author's private build runs here since 2026-12-17: the settings page API (`/api/mneme`), recall and the memory tools were checked on this build. **Use 0.2.1 or newer**: 0.2.0 returns HTTP 500 from the settings page on DSH 0.3 (see CHANGELOG). Writing memories from chat was only partly exercised. |
+| Other DSH versions | — | Not tested. |
 
 DSH is still at release-candidate stage and plugin APIs may change. Check this table and [CHANGELOG.md](CHANGELOG.md) before upgrading, and open an issue if something breaks.
 
@@ -127,7 +128,7 @@ mneme/
 │   ├── management.mjs      # Pagination, filtering, version checks, manual edits
 │   └── cordis.patch.yml    # DSH Cordis bundle patch manifest
 ├── examples/minimal.mjs    # Standalone in-memory demo
-├── test/                   # 21 offline core & simulated host security tests
+├── test/                   # 23 offline core & simulated host security tests
 ├── assets/                 # Banner and UI preview screenshots
 └── package.json            # ESM exports and DSH bundle/client metadata
 ```
