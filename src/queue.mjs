@@ -23,6 +23,9 @@ function dead({ owner, owner_started }) {
   catch (e) { return e.code === 'ESRCH' }
 }
 
+// dailyLimit: maximum background model calls per UTC day. Failed calls count, main chat and local jobs do not.
+// 100 is a conservative default. If you chat a lot, raise it through the plugin config (`dailyLimit`).
+// It is a call count, not a cost or token cap.
 export function createQueue(db, handler, { maxAttempts = 10, dailyLimit = 100 } = {}) {
   for (const value of [maxAttempts, dailyLimit]) {
     if (!Number.isSafeInteger(value) || value < 1) throw new RangeError('Invalid queue limit')

@@ -2,7 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-17 (pre-release)
+
+### Added
+
+- `sensitiveMode` (`strict` default | `relaxed`). Relaxed only blocks text that carries a credential-looking value (for example `password: <value>`, bearer tokens, private-key blocks, provider keys, long random strings, phone numbers, 16+ digit numbers). It no longer blocks the bare words "password", "token" etc., e-mail addresses or IPs (`src/store.mjs`).
+- `evidenceMode` (`strict` default | `relaxed`). Relaxed only rejects code fences and the literal markers 三方引用 / 代码块 as evidence; quotes, links and single backticks are accepted. The 500-character limit still applies (`src/index.js`).
+- `assistantAliases`: up to 8 extra names that count as addressing the assistant when detecting directed feedback.
+- `providerOptions`: per-provider extra request options for background calls, for example `{ "openai-codex": { "reasoningEffort": "low" } }`. Plain values only; core request fields such as `model` and `messages` are refused.
+- `trustAllImSessions` (default `false`): trust every IM session instead of an allowlist. `excludedSessions` still takes precedence, so list group chats there. See the Privacy & Safety section before enabling.
+
+### Changed
+
+- Documented how to raise `dailyLimit` (code comment, configuration table and a short FAQ). When the daily limit is reached, further background jobs are deferred to the next UTC day; nothing is lost and main chat is unaffected.
+- All defaults keep the previous, stricter behaviour; the new options are opt-in.
+
+### Tests
+
+- Added seven offline tests for the new options (`test/options.test.mjs`); 21 tests in total.
 
 ### Documentation
 

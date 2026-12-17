@@ -23,7 +23,7 @@
 > For daily use, it's a transparent memory dashboard that stays silent in the background until you turn it on; for tinkerers — **zero npm dependencies, built-in SQLite, 6 readable source files ready to hack on.**
 
 > [!NOTE]
-> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.1.1`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
+> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.2.0`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
 
 ---
 
@@ -40,7 +40,7 @@ No vector database. No mystery edits. No background API calls unless you explici
 - **Compact context, less token waste** — Five drawers compile into a tight summary budget (`400–2000` bytes, default `1800`). Experience notes list topic keywords only and pull full details on demand.
 - **Picky about what it saves** — Long messages (over 500 characters), code blocks, links, and forwarded quotes are skipped automatically so pasted clutter won't pollute your profile.
 - **Silent by default, capped when on** — Background model calls stay off until you allow `providers` and save a chosen model as the owner. Includes basic secret filtering, exponential backoff, retry limits, and a UTC daily call cap.
-- **Zero npm dependencies** — Runs straight on Node.js's built-in `node:sqlite`, with 14 offline tests that finish in under a second.
+- **Zero npm dependencies** — Runs straight on Node.js's built-in `node:sqlite`, with 21 offline tests that finish in under a second.
 
 ## Preview
 
@@ -96,13 +96,13 @@ node --test
 ```
 
 - [examples/minimal.mjs](examples/minimal.mjs) submits a synthetic chart preference in memory, updates it, revokes it, and outputs `0` matches left.
-- `node --test` runs 14 offline tests (core storage plus simulated host security checks — not a substitute for real end-to-end DSH testing).
+- `node --test` runs 21 offline tests (core storage plus simulated host security checks — not a substitute for real end-to-end DSH testing).
 
 ## Compatibility
 
 | Component | Version | Status |
 | --- | --- | --- |
-| Node.js | `^22.13.0 \|\| >=23.4.0` | Verified on `24.23.0` (example + 14 offline tests). Some versions may print an experimental SQLite warning. |
+| Node.js | `^22.13.0 \|\| >=23.4.0` | Verified on `24.23.0` (example + 21 offline tests). Some versions may print an experimental SQLite warning. |
 | DSH | `0.2.2-rc.5` | The author's private build runs here. This open-source release has passed offline tests only; full DSH install is **unverified**. |
 | DSH `0.3.0-rc.3` & others | — | Not tested. |
 
@@ -127,7 +127,7 @@ mneme/
 │   ├── management.mjs      # Pagination, filtering, version checks, manual edits
 │   └── cordis.patch.yml    # DSH Cordis bundle patch manifest
 ├── examples/minimal.mjs    # Standalone in-memory demo
-├── test/                   # 14 offline core & simulated host security tests
+├── test/                   # 21 offline core & simulated host security tests
 ├── assets/                 # Banner and UI preview screenshots
 └── package.json            # ESM exports and DSH bundle/client metadata
 ```
@@ -137,6 +137,8 @@ mneme/
 Read these six points before connecting real conversations:
 
 - **Single-user only.** Built strictly for one trusted owner. Non-owner principals are rejected when present; Web checks still rely on host request formats and cannot replace real authentication. IM chats (Discord/QQ) are blocked by default unless allowlisted, and allowlists trust the whole session — never add group chats. All allowed sessions share one memory store. Do not use on shared or public instances.
+- **Opening IM to every session.** `trustAllImSessions: true` trusts all Discord/QQ sessions, including any group chat you forget to exclude, and every trusted session shares one memory store. Use it only if all your IM sessions are private chats with you, and list every group chat in `excludedSessions`.
+- **Relaxed filters.** `sensitiveMode: "relaxed"` and `evidenceMode: "relaxed"` reduce false rejections but let more text into the store, including messages with links or quotes and bare words like "password". Relaxed mode still blocks credential-looking values, but this is best-effort; do not rely on it to keep secrets out.
 - **Local and unencrypted.** The SQLite database and auxiliary files in `dataDir` store notes, quote snippets, timestamps, revision history, summaries, failed jobs, model names, and stats without encryption. Failed jobs may include the full user message and adjacent reply. Sensitive-field filtering is best-effort only — **never enter passwords or API keys**. Keep `dataDir` private (`0700` on POSIX) and restrict system/backup access.
 - **Main chat still receives memories.** Even with background processing off, the host may send recalled notes and summaries to the main conversation model and save them in chat history. Disable the plugin completely when you want no memory shared.
 - **Optional background calls.** Once enabled, notes, candidates, quotes, adjacent replies, and related entries may be sent through DSH to your selected model for extraction, review, or summarizing. Opening settings may also query allowed providers for model lists. Retention, region, and billing depend on your host and provider — check their terms first. Mneme never switches providers automatically.
@@ -161,8 +163,15 @@ Set in Cordis patch `config` or via environment variables.
 | `trustedImSessions` | `[]`. Allowed private sessions (`discord:<session-id>` or `qq:<session-id>`). Never add group chats. |
 | `excludedSessions` | `[]`. Excluded sessions (`<session-id>:<channel>`), taking precedence over allowlist. |
 | `maxAttempts` | `10` (positive int). Max attempts per job; after exhaustion, payload is cleared while keeping dedup key and error class. |
-| `dailyLimit` | `100` (positive int). Max background model calls per DB per UTC day (includes failed calls; excludes main chat, model listing, and local jobs). Not a cost/token cap. |
+| `dailyLimit` | `100` (positive int). Max background model calls per DB per UTC day (includes failed calls; excludes main chat, model listing, and local jobs). **100 is a conservative default: if you chat a lot, raise it** (for example `500` or `1000`). It counts calls only; it is not a cost or token cap, so watch your provider's billing yourself. |
 | `allowReplay` | `false`. Enable only if you intentionally want to process a local historical queue. |
+| `sensitiveMode` | `"strict"`. `"relaxed"` only blocks text that carries a credential-looking value (for example `password: <value>`, bearer tokens, private-key blocks, provider keys, long random strings, phone numbers, 16+ digit numbers). It stops blocking the bare words ("password", "token"), e-mail addresses and IPs. |
+| `evidenceMode` | `"strict"`. `"relaxed"` only refuses code fences and the literal markers `三方引用` / `代码块` as evidence; quotes, links and single backticks are accepted. The 500-character limit still applies. |
+| `assistantAliases` | `[]`. Up to 8 extra names (letters, digits, `-`, `_`, `·`, spaces; 1–32 characters) that also count as addressing the assistant when detecting feedback aimed at it. |
+| `providerOptions` | `{}`. Extra request options per provider id for background calls, e.g. `{ "openai-codex": { "reasoningEffort": "low" } }`. Values must be strings, numbers or booleans; core fields such as `model` and `messages` are refused. |
+| `trustAllImSessions` | `false`. Trusts every IM session (Discord/QQ) instead of an allowlist. `excludedSessions` still takes precedence, so list group chats there. **Only for single-user setups where every IM session is a private chat with the owner.** |
+
+**Is 100 background calls per day enough?** Each extraction, review or summary compile is one call. Light use stays well under 100. If you open many sessions or chat a lot, you will reach the cap; further background jobs are then deferred to the next UTC day (00:00 UTC) and nothing is lost. Main chat is unaffected. Raise `dailyLimit` in the Cordis patch `config`, for example `dailyLimit: 1000`.
 
 Settings page options: review mode (`off`, `risk` default, `all`) and summary budget (`400–2000` UTF-8 bytes, default `1800`). Backfill and write guards cap messages at 500 UTF-16 code units and filter code blocks, quote/forwarding markers, and links; explicit memory requests must be at the start or standalone.
 

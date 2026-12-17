@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Mneme is currently a pre-release (`0.1.1`). Security fixes apply to the latest `main` branch.
+Mneme is currently a pre-release (`0.2.0`). Security fixes apply to the latest `main` branch.
 
 ## Security Model & Scope
 

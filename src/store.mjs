@@ -5,9 +5,18 @@ export const kinds=['用户','关系','助手','经验','近期']
 const privateFields=/(?:密码|口令|令牌|密钥|身份证|银行卡|authorization\s*[:=]|cookie\s*[:=]|password|private key|access[_-]?token|refresh[_-]?token|https?:\/\/[^\s:@/]{1,128}:[^\s@/]{1,256}@|[a-zA-Z0-9_\-]{48,}|api[_ -]?key|[Bb]earer\s|sk[-][a-z0-9_-]{12}|1[3-9]\d{9}|\d{16,})/i
 const providerSecret=/(?:gh[pousr]_|github_pat_|xox[aboprs]-)[\w-]{6,}|(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{30,}|eyJ[\w-]+\.eyJ[\w-]+\.[\w-]*/i
 const contact=/[\w.+%-]{1,64}@[\w-]+(?:\.[\w-]+)+|(?:^|[^\d])(?:\d{1,3}\.){3}\d{1,3}(?!\d)/
+// 'relaxed' only blocks text that carries a credential-looking VALUE. It no longer blocks the bare words
+// (password, token, ...) or e-mail addresses and IPs. 'strict' (default) keeps the original behaviour.
+const relaxedSecrets=/(?:authorization\s*[:=]\s*\S|cookie\s*[:=]\s*\S|(?:password|passwd|密码|口令|令牌|密钥|api[_ -]?key|(?:access|refresh)[_-]?token|secret)\s*[:：=]\s*[\x21-\x7e]{6,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|https?:\/\/[^\s:@/]{1,128}:[^\s@/]{1,256}@|[a-zA-Z0-9_\-]{48,}|bearer\s+[a-z0-9._\-]{16,}|sk[-][a-z0-9_-]{12}|1[3-9]\d{9}|\d{16,})/i
+let sensitiveMode='strict'
+export function setSensitiveMode(mode){
+ if(mode!=='strict'&&mode!=='relaxed')throw RangeError('Invalid sensitiveMode')
+ sensitiveMode=mode
+}
 export function sensitive(s){
  if(typeof s!=='string'||s.length>12000)return true
  const text=s.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'')
+ if(sensitiveMode==='relaxed')return relaxedSecrets.test(text)||providerSecret.test(text)
  return privateFields.test(text)||providerSecret.test(text)||contact.test(text)
 }
 export function source(session,e){

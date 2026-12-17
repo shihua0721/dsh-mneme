@@ -1,6 +1,6 @@
 {
   "name": "@shihua0721/dsh-mneme",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "description": "Mneme — DSH 长期记忆、画像、纠错与回查",
   "exports": {
