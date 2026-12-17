@@ -16,7 +16,7 @@ A long-term memory plugin for DSH. It organizes source-attributed notes into fiv
 
 > Mneme is an unofficial community plugin for DeepSeek Harness (DSH). It is not affiliated with, endorsed by, or maintained by DeepSeek.
 
-This is an early pre-release (v0.1.0) and is not published to npm. No npm dependencies are required. The standalone example and tests use Node.js only; the full plugin requires DSH along with its host services and Web runtime.
+This is an early pre-release (v0.1.1) and is not published to npm. No npm dependencies are required. The standalone example and tests use Node.js only; the full plugin requires DSH along with its host services and Web runtime.
 
 **Read the [Privacy Notice](#privacy-notice) before enabling.** Intended strictly for single-user trusted environments. Background processing is disabled by default; the main conversation may still send recalled entries and compiled profiles to the host-selected model.
 
@@ -25,7 +25,7 @@ This is an early pre-release (v0.1.0) and is not published to npm. No npm depend
 - **Memory you can audit.** Notes keep their source and a short verbatim quote (up to 180 characters) of the owner's message. Recall shows where a fact came from, and revisions are kept.
 - **Memory you can fix.** Correct or revoke a single entry without regenerating the whole profile. A revoked topic cannot be silently written back by later runs.
 - **Safe by default.** Background model processing stays off until you configure providers and pick a model. Single-user trust boundary, owner-only management API, best-effort sensitive-field filtering, retry limits and a daily call cap.
-- **Small and dependency-free.** Built on Node's built-in `node:sqlite`. No npm dependencies, 12 offline tests.
+- **Small and dependency-free.** Built on Node's built-in `node:sqlite`. No npm dependencies, 14 offline tests.
 
 ## The five drawers
 
@@ -71,6 +71,16 @@ Recall is keyword-based, not vector search, and topic blocking is not semantic d
 </details>
 
 <sub>Rendered from the static UI prototype with synthetic example data. The settings page in `src/client.js` follows the same layout. The UI is currently Chinese-only.</sub>
+
+## Compatibility
+
+| Component | Version | Status |
+| --- | --- | --- |
+| Node.js | `^22.13.0 || >=23.4.0` | Declared in `package.json` `engines`. The offline tests and the standalone example were verified on Node.js 24.23.0. |
+| DSH | 0.2.2-rc.5 | The author's own private build of this plugin runs on this DSH version. This open-source build has so far passed only the offline tests; a full install into a DSH instance has not been verified (unverified). |
+| DSH 0.3.0-rc.3 and any other version | — | Not tested. |
+
+DSH is still at release-candidate stage and its plugin interfaces may change. Check this table and the [CHANGELOG](CHANGELOG.md) before upgrading DSH, and open an issue if a version does not work.
 
 ## Try Locally First
 

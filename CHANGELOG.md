@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-17 (pre-release)
+
+### Changed
+
+- Tool rejections now state the specific reason instead of the single generic message "未写入：核对原话、类型、长度和记忆编号。". Reasons now reported: the quote is not a verbatim substring of the owner's current message (punctuation and kaomoji included); the per-turn limit of 4 submissions is reached; `body` is over 450 characters or `topic` over 80; the quote is empty, over 480 characters, or contains sensitive content; the current message cannot serve as evidence; `id` was not recalled in this turn; a correction message contains negation, hypothetical or question wording; the note did not pass review (for example a duplicate). Validation rules are unchanged; only the message text differs (`src/index.js`). Every new message still starts with "未写入：", so callers that match that prefix keep working.
+
+### Tests
+
+- Added two offline tests for the new rejection reasons (`test/reasons.test.mjs`); 14 tests in total.
+
+### Documentation
+
+- Added a Compatibility table to both READMEs (Node.js engines; DSH 0.2.2-rc.5 noted as the author build version, open-source build unverified on a DSH instance; 0.3.x untested).
+
 ## [0.1.0] - 2026-12-16 (pre-release)
 
 ### Added
