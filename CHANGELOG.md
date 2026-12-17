@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Documentation
+
+- Rewrote both READMEs in a livelier tone: reorganized sections, added a "Try It in 10 Seconds" quick start, and moved configuration, session tools and the management API into a collapsible "Technical Reference".
+- Tightened wording so it matches the privacy notice: revoking a note hides it from recall and blocks ordinary re-writes of the same topic, it is not physical deletion. Restored "endorsed by" in the non-affiliation notice.
+
 ## [0.1.1] - 2026-12-17 (pre-release)
 
 ### Changed
