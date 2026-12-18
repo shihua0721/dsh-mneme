@@ -71,13 +71,13 @@ test('纠错权限：需要本轮回查和对应意图，否定句不能撤销',
   const { id } = JSON.parse(await f.run('mneme_submit', item))
   const revoke = { id, body: '', quote: '撤销图例' }
   f.message('不要撤销图例')
-  assert.equal(JSON.parse(await f.run('mneme_recall', recall))[0].id, id)
+  assert.equal(JSON.parse(await f.run('mneme_recall', recall)).results[0].id, id)
   assert.match(await f.run('mneme_correct', revoke), /未写入/)
   f.message(revoke.quote)
   assert.match(await f.run('mneme_correct', revoke), /未写入/)
   await f.run('mneme_recall', recall)
   assert.equal(JSON.parse(await f.run('mneme_correct', revoke)).revoked, id)
-  assert.deepEqual(JSON.parse(await f.run('mneme_recall', recall)), [])
+  assert.deepEqual(JSON.parse(await f.run('mneme_recall', recall)).results, [])
 })
 
 test('后台：默认不调用，只有 owner 明确选定许可模型后才运行，关闭后停止', async t => {

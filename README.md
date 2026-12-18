@@ -23,7 +23,7 @@
 > For daily use, it's a transparent memory dashboard that stays silent in the background until you turn it on; for tinkerers — **zero npm dependencies, built-in SQLite, 6 readable source files ready to hack on.**
 
 > [!NOTE]
-> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.2.1`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
+> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.3.0`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
 
 ---
 
@@ -171,6 +171,7 @@ Set in Cordis patch `config` or via environment variables.
 | `assistantAliases` | `[]`. Up to 8 extra names (letters, digits, `-`, `_`, `·`, spaces; 1–32 characters) that also count as addressing the assistant when detecting feedback aimed at it. |
 | `providerOptions` | `{}`. Extra request options per provider id for background calls, e.g. `{ "openai-codex": { "reasoningEffort": "low" } }`. Values must be strings, numbers or booleans; core fields such as `model` and `messages` are refused. |
 | `trustAllImSessions` | `false`. Trusts every IM session (Discord/QQ) instead of an allowlist. `excludedSessions` still takes precedence, so list group chats there. **Only for single-user setups where every IM session is a private chat with the owner.** |
+| `autoRecall` | `false`. Opt-in trigger-based recall on identity, origin, relationship, and preference topics via `agent/pre-step` (active notes only, up to 3 items / ≤ 340 UTF-8 bytes, without mutating `mneme:current` or calling an LLM). |
 
 **Is 100 background calls per day enough?** Each extraction, review or summary compile is one call. Light use stays well under 100. If you open many sessions or chat a lot, you will reach the cap; further background jobs are then deferred to the next UTC day (00:00 UTC) and nothing is lost. Main chat is unaffected. Raise `dailyLimit` in the Cordis patch `config`, for example `dailyLimit: 1000`.
 
@@ -183,7 +184,7 @@ Prefix: `mneme_` · Plugin ID: `mneme` · Management route: `/api/mneme` · Head
 | Tool | Arguments (strings) | Behavior |
 | --- | --- | --- |
 | `mneme_submit` | `kind`, `topic`, `body`, `quote` | Submits a candidate; `quote` must be a contiguous substring of the owner's message in the current turn. Returns ID and status (not guaranteed active immediately). |
-| `mneme_recall` | `query` | Keyword lookup returning active notes and quotes (up to 5 by default). |
+| `mneme_recall` | `query`, optional `include_history` (`"true"` / `"false"`) | Returns `{ results, meta }` (plus `message` when nothing matches). Each item keeps existing fields and adds `ageDays`, optional `similar` / `foldedIds` for near-duplicate folding, `pendingCheck` / `note` for past-dated plans, and `history` / `expiredDays` when `include_history="true"`. `meta` reports `terms`, `activeTotal`, `matched`, `folded`, and optional `historyHint`. Folded IDs are also added to the current turn's recalled set. |
 | `mneme_correct` | `id`, `body`, `quote` | Requires `id` to be recalled in the current turn. Replaces on correction; empty `body` revokes and blocks ordinary re-insertion on the same topic while keeping revision history. |
 | `mneme_expire` | `id`, `quote` | Requires `id` to be recalled in the current turn. Requests background review for ended matters without permanently blocking the topic. Unavailable when review is off. |
 
@@ -193,7 +194,7 @@ Prefix: `mneme_` · Plugin ID: `mneme` · Management route: `/api/mneme` · Head
 
 All `/api/mneme` endpoints require a host-authenticated `owner` identity and `X-Mneme: 1`:
 - **Config**: `GET` / `POST /api/mneme`
-- **Read**: `GET /api/mneme/status`, `/profiles`, `/notes`, `/notes/:id`
+- **Read**: `GET /api/mneme/status`, `/profiles`, `/catalog`, `/recalls`, `/suggestions` (deterministic representative-based merge suggestions: newest item as representative, no bridging across groups, max 5 notes per group, read-only; supports `?state=pending|superseded|all` and `?basis=similar|sameTopic`, where `similar` marks high body similarity ≥ 0.6 and `sameTopic` marks same-topic notes with lower body similarity that may be revisions or different facets rather than duplicates), `/notes`, `/notes/:id`
 - **Mutate** (require `expectedVersion`): `POST /api/mneme/notes/:id/correct`, `/notes/:id/revoke`, `/notes/:id/resolve`
 
 Cross-site protection depends on proper host CORS settings: never allow credentialed requests or custom headers from untrusted origins. Specific host CORS policies have not been audited here.

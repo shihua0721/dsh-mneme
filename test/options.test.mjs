@@ -123,4 +123,5 @@ test('选项校验：非法取值在启动时报错', () => {
   assert.throws(() => apply({}, { evidenceMode: 'loose' }), /evidenceMode/)
   assert.throws(() => apply({}, { sensitiveMode: 'loose' }), /sensitiveMode/)
   assert.throws(() => apply({}, { providerOptions: [] }), /providerOptions/)
+  assert.throws(() => apply({}, { autoRecall: 'yes' }), /autoRecall/)
 })

@@ -23,7 +23,7 @@
 > 对日常使用，它是一块透明可控的记忆面板；对爱折腾的 DSH 玩家——**零 npm 依赖、Node.js 内置 SQLite、6 个干净源码文件，拿回去想怎么魔改都顺手。**
 
 > [!NOTE]
-> Mneme 是 DeepSeek Harness（DSH）的非官方社区插件，与 DeepSeek 无隶属、背书或维护关系。当前为早期预发布版本（`v0.2.1`，未发布到 npm），**仅面向单人可信环境**。启用前请先读 [隐私与安全](#隐私与安全)。
+> Mneme 是 DeepSeek Harness（DSH）的非官方社区插件，与 DeepSeek 无隶属、背书或维护关系。当前为早期预发布版本（`v0.3.0`，未发布到 npm），**仅面向单人可信环境**。启用前请先读 [隐私与安全](#隐私与安全)。
 
 ---
 
@@ -171,6 +171,7 @@ mneme/
 | `assistantAliases` | `[]`。最多 8 个额外称呼（字母、数字、`-`、`_`、`·`、空格，1 到 32 个字符），识别针对助手的反馈时也算在对助手说话。 |
 | `providerOptions` | `{}`。按提供方 ID 给后台调用附加请求参数，例如 `{ "openai-codex": { "reasoningEffort": "low" } }`。取值只能是字符串、数字或布尔；`model`、`messages` 等核心字段会被拒绝。 |
 | `trustAllImSessions` | `false`。信任所有 IM 会话（Discord/QQ），不再需要白名单。`excludedSessions` 仍然优先，群聊请写进去。**只适用于单人使用、且所有 IM 会话都是与你本人私聊的场景。** |
+| `autoRecall` | `false`。按需开启的触发式自动召回：命中「身份、起源、关系、偏好」四类话题关键词时，经由 `agent/pre-step` 注入最多 3 条、≤ 340 字节的有效记忆片段（不调用 LLM、不召回过期条目、不改动常驻段 `mneme:current`）。 |
 
 **每天 100 次后台调用够用吗？** 每次提取、复核或摘要编译算一次调用。轻度使用远低于 100；如果经常开新会话或聊得很多就会触顶，触顶后更多的后台任务会推迟到下一个 UTC 日（UTC 零点，东八区是 08:00）再执行，不会丢失，主对话不受影响。在 Cordis patch 的 `config` 里调高 `dailyLimit`，例如 `dailyLimit: 1000`。
 
@@ -183,7 +184,7 @@ mneme/
 | 工具 | 参数（均为字符串） | 行为 |
 | --- | --- | --- |
 | `mneme_submit` | `kind`, `topic`, `body`, `quote` | 提交候选；`quote` 须为本轮本人消息的连续片段。返回编号与状态，不代表立刻生效。 |
-| `mneme_recall` | `query` | 按关键词返回有效记录及可用引文，默认最多 5 条。 |
+| `mneme_recall` | `query`，可选 `include_history`（`"true"` / `"false"`） | 返回 `{ results, meta }`（未命中时附明确 `message` 文案而非空数组）。条目保留原有字段并附 `ageDays`，近似重复在展示层折叠并附 `similar` / `foldedIds`（折叠 ID 同步加入本轮回查集），过期日期计划标 `pendingCheck` / `note`，传 `include_history="true"` 时可查已降级历史条目并附 `history` / `expiredDays`。`meta` 含 `terms`、`activeTotal`、`matched`、`folded` 及可选 `historyHint`。 |
 | `mneme_correct` | `id`, `body`, `quote` | 须本轮先回查该编号；本人明确纠正时替换，空 `body` 表示撤销。原主题阻断普通再写入并保留修订记录。 |
 | `mneme_expire` | `id`, `quote` | 须本轮先回查该编号；对已结束事项请求后台复核，不永久封锁主题。关闭复核时不可用。 |
 
@@ -193,7 +194,7 @@ mneme/
 
 所有 `/api/mneme` 接口均要求宿主认证的 `owner` 身份以及 `X-Mneme: 1` 请求头：
 - **配置**：`GET` / `POST /api/mneme`
-- **查询**：`GET /api/mneme/status`、`/profiles`、`/notes`、`/notes/:id`
+- **查询**：`GET /api/mneme/status`、`/profiles`、`/catalog`、`/recalls`、`/suggestions`（确定性代表制合并建议：按时间降序以组内最新条目作代表，成员须与代表满足重复判定，不桥接不合并已有组，单组上限 5 条，只读；支持 `?state=pending|superseded|all` 与 `?basis=similar|sameTopic` 过滤，`similar` 表示正文相似度达标疑似重复，`sameTopic` 表示同主题但正文相似度低，可能是新旧版本或不同侧面，不建议批量采纳）、`/notes`、`/notes/:id`
 - **修改**（需带 `expectedVersion`）：`POST /api/mneme/notes/:id/correct`、`/notes/:id/revoke`、`/notes/:id/resolve`
 
 跨站请求防护依赖宿主正确配置 CORS：切勿对不可信来源放行携带身份的请求或自定义请求头。此处未核实具体宿主策略。

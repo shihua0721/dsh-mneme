@@ -10,7 +10,7 @@ export async function readBody(req){
  try{const body=JSON.parse(Buffer.concat(parts).toString());if(body&&typeof body==='object'&&!Array.isArray(body)&&!Object.hasOwn(body,'__proto__'))return body}catch{}
  check(false,400)
 }
-export function management({s,profiles,status,config,changed}){
+export function management({s,profiles,status,config,changed,recalls=()=>[]}){
  const {db}=s
  db.exec('CREATE TABLE IF NOT EXISTS revisions (old_id TEXT PRIMARY KEY,new_id TEXT,action TEXT,at INTEGER)')
  const byId=id=>db.prepare('SELECT * FROM notes WHERE id=?').get(id)
@@ -19,6 +19,20 @@ export function management({s,profiles,status,config,changed}){
   if(path==='/status'){check(get,405);return send(200,status())}
   if(path==='/profiles'){
    check(get,405);return send(200,{profiles:profiles.read(),preview:profiles.snapshot('',config().budget,false),budget:config().budget,unit:'utf8-bytes'})
+  }
+  if(path==='/catalog'){
+   check(get,405);return send(200,profiles.catalog())
+  }
+  if(path==='/recalls'){
+   check(get,405);const items=recalls()
+   return send(200,{total:items.length,limit:50,items})
+  }
+  if(path==='/suggestions'){
+   check(get,405);const u=new URL(req.url,'http://local').searchParams
+   const state=u.get('state')||'pending',basis=u.get('basis'),limit=Number(u.get('limit')||50)
+   check(['pending','superseded','accepted','dismissed','all'].includes(state)&&(!basis||['similar','sameTopic'].includes(basis))&&Number.isInteger(limit)&&limit>0&&limit<=100,400)
+   const items=s.listSuggestions({state,basis,limit})
+   return send(200,{total:items.length,limit,items})
   }
   if(path==='/notes'){
    check(get,405);const u=new URL(req.url,'http://local').searchParams

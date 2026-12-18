@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for your interest in Mneme. This repository is currently a v0.2.1 pre-release with zero npm dependencies.
+Thank you for your interest in Mneme. This repository is currently a v0.3.0 pre-release with zero npm dependencies.
 
 ## Local Development
 

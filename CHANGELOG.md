@@ -2,6 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-18 (pre-release)
+
+### Added
+
+- Recall observability (`mneme_recall`): returns `{ results, meta }` with `terms`, `activeTotal`, `matched`, and `folded`, plus an explicit `message` (`未命中（库内可检索 N 条，已搜 topic/body）`) instead of an empty array when nothing matches (`src/store.mjs`, `src/index.js`).
+- Display-layer deduplication for recall: same-kind notes with identical normalized topic or body bigram Jaccard similarity ≥ 0.6 collapse to the newest representative with `similar` and `foldedIds` without mutating the database; folded IDs are also added to `e.recalled` so `mneme_correct` / `mneme_expire` still work on them in the same turn (`src/store.mjs`, `src/index.js`).
+- Time sense on recall: optional `include_history` (`"true"` / `"false"`) parameter on `mneme_recall` and `includeExpired` option on `search()`; `ageDays` on every item; `history: true` and `expiredDays` on expired items; `meta.historyHint` when default recall sees related expired notes; `pendingCheck: true` and `note` on past-dated plan notes without rewriting stored text; recency tie-breaking and decay ranking for expired and pending-check items (`src/store.mjs`, `src/index.js`).
+- Deterministic memory catalog appended to `profiles.snapshot` (≤ 200 UTF-8 bytes, cached by topic-set hash, zero LLM calls) without changing existing section budgets or outputs (`src/profiles.mjs`).
+- Opt-in `autoRecall` option (default `false`): keyword/regex topic trigger covering identity, origin, relationship, and preference topics, injecting at most 3 active notes (≤ 340 UTF-8 bytes) via `agent/pre-step` without touching `mneme:current` or triggering `RuntimeContextProjection` rewrites (`src/index.js`).
+- Deterministic tidy suggestions table `tidy_suggestions` (`CREATE TABLE IF NOT EXISTS`) producing `merge` suggestions via representative-based clustering (notes processed newest-first; each member must match the group's newest representative without bridging or merging existing groups; max 5 notes per group), marking overlapping older `pending` suggestions as `superseded` with `superseded_by`, and distinguishing `basis: "similar"` (body similarity ≥ 0.6, likely duplicates) from `basis: "sameTopic"` (same topic with lower body similarity, possibly revisions or different facets requiring manual review). Scheduled asynchronously via the local queue at most once per UTC day when enabled, without modifying `notes` or calling an LLM, exposed via read-only `GET /api/mneme/suggestions` (supports `state` and `basis` filters) (`src/store.mjs`, `src/management.mjs`, `src/index.js`).
+- Read-only management endpoints `GET /api/mneme/catalog` and in-memory `GET /api/mneme/recalls` (ring buffer of up to 50 recent recalls without note body text) (`src/management.mjs`, `src/index.js`).
+
+### Changed
+
+- `tool()` now supports optional string parameters while preserving strict required/unknown-key validation for all existing tools (`src/index.js`).
+- Write, review, citation, sensitivity, per-turn limit, and IM trust boundaries are unchanged.
+
+### Tests
+
+- Added synthetic fixture (`test/fixtures/synthetic.mjs`) and 21 read-side tests (`test/read-side.test.mjs`) plus `autoRecall` option validation (`test/options.test.mjs`); updated two `mneme_recall` assertions in `test/security.test.mjs` for the `{ results, meta }` shape. 54 tests in total.
+
+### Upgrade notes
+
+- `mneme_recall` now returns `{ results, meta }` instead of a bare array. Anything that parsed the old array must read `.results`.
+- The new `tidy_suggestions` table and a `tidy:state` settings key are created automatically (`IF NOT EXISTS`); older versions ignore them, so downgrading is safe.
+- `autoRecall` is off by default; enable it explicitly in the plugin config.
+
 ## [0.2.1] - 2026-12-17 (pre-release)
 
 ### Fixed

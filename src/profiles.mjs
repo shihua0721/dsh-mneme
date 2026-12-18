@@ -71,6 +71,48 @@ export function createProfiles({s,route,queue,ask,assistantName='Assistant'}){
   s.set(key(kind),{kind,digest,summary,compiledAt:Date.now(),count:x.rows.length,budget})
  }
  function read(){return inputs().map(x=>{const v=current(x);return {kind:x.kind,count:x.rows.length,budget:policy[x.kind][0],summary:v?.summary||'',compiledAt:v?.compiledAt||null,ready:!!v}})}
+ let catalogCache=null
+ function catalog(maxBytes=200){
+  const perKind=Object.fromEntries(kinds.map(k=>[k,new Map()]))
+  for(const row of s.all()){
+   if(!perKind[row.kind]||!row.topic||sensitive(row.topic))continue
+   const m=perKind[row.kind],cur=m.get(row.topic)
+   if(cur){cur.count++;if(row.ts>cur.maxTs)cur.maxTs=row.ts}
+   else m.set(row.topic,{topic:row.topic,count:1,maxTs:row.ts})
+  }
+  const ranked=Object.fromEntries(kinds.map(k=>{
+   const arr=[...perKind[k].values()]
+   const byRecency=[...arr].sort((a,b)=>b.maxTs-a.maxTs||a.topic.localeCompare(b.topic))
+   const rankMap=new Map(byRecency.map((x,i)=>[x.topic,arr.length-i]))
+   const total=Math.max(1,arr.length)
+   arr.sort((a,b)=>{
+    const sa=a.count*2+(rankMap.get(a.topic)||0)/total
+    const sb=b.count*2+(rankMap.get(b.topic)||0)/total
+    return sb-sa||b.maxTs-a.maxTs||a.topic.localeCompare(b.topic)
+   })
+   return [k,arr.map(x=>x.topic)]
+  }))
+  const digest=hash(JSON.stringify([maxBytes,kinds.map(k=>[k,ranked[k]])]))
+  if(catalogCache&&catalogCache.hash===digest)return catalogCache
+  const chosen=Object.fromEntries(kinds.map(k=>[k,[]]))
+  const render=()=>{
+   const parts=[]
+   for(const k of kinds){if(chosen[k].length)parts.push(k+':'+chosen[k].join('、'))}
+   return parts.join('；')
+  }
+  const maxLen=Math.max(0,...kinds.map(k=>ranked[k].length))
+  for(let i=0;i<maxLen;i++){
+   for(const k of kinds){
+    const topic=ranked[k][i]
+    if(!topic)continue
+    chosen[k].push(topic)
+    if(bytes(render())>maxBytes)chosen[k].pop()
+   }
+  }
+  const text=render()
+  catalogCache={hash:digest,text,bytes:bytes(text),budget:maxBytes,byKind:chosen}
+  return catalogCache
+ }
  // RuntimeContextProjection persists the entire context when any section changes.
  // Keep query-specific results in mneme_recall, never in the durable profile snapshot.
  function snapshot(_query,limit,hint){
@@ -84,7 +126,12 @@ export function createProfiles({s,route,queue,ask,assistantName='Assistant'}){
    const label=row.kind==='近期'?'近况':row.kind
    add(label,fit(body,limit-used-bytes(label)-2))
   }
+  const catLimit=Math.min(200,limit-used-bytes('\n目录 '))
+  if(catLimit>0){
+   const cat=catalog(catLimit)
+   if(cat.text)add('目录',cat.text)
+  }
   return base+sections.join('')
  }
- return {plan,compile,read,snapshot}
+ return {plan,compile,read,catalog,snapshot}
 }
