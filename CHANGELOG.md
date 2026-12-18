@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.1] - 2026-12-18 (pre-release)
+
+### Added
+
+- Recall source locator `where` (`{ date, channel?, seq, session }`, formatted in `Asia/Taipei`) on session-backed recall items; non-session sources (such as manual imports) omit `where`. Full session transcripts are never injected by default (`src/store.mjs`, `src/index.js`).
+- Citation-quote matching in recall: terms not matched in `topic`/`body`/`id` are scored against preloaded cached `citations.quote` at lower weight (0.5 vs 1.0 per term); quote-only matches are flagged with `viaQuote: true` and rank behind equal-score summary matches (`src/store.mjs`, `src/index.js`).
+- Optional `limit` parameter (`"1"`–`"20"`, default `"5"`) on `mneme_recall`, plus `meta.note` clarifying that `matched` counts matching memory notes rather than event occurrences (`src/store.mjs`, `src/index.js`).
+- On-demand read-only tool `mneme_source(id, around?)`: reads the target user message and `around` (`"0"`–`"3"`, default `"1"`) neighboring user messages from `~/.dsh/sessions/<cwd>/<sessionId>/session.v4.jsonl.zstd` (requires `id` recalled in the current owner turn, strips `</system-reminder>`, caps output at 6000 UTF-8 bytes, degrades gracefully when `zlib.zstdDecompressSync` is unavailable). Session transcripts are private local data and are only read on explicit request (`src/source.mjs`, `src/index.js`).
+
+### Tests
+
+- Added `test/source-locator.test.mjs` (8 tests covering `where`, `viaQuote` + summary-ranking oracle + 1500-note recall benchmark, `limit` boundaries, and `mneme_source` with synthetic `.jsonl.zstd` sessions and zstd-unavailable fallback). 62 tests in total.
+
 ## [0.3.0] - 2026-12-18 (pre-release)
 
 ### Added

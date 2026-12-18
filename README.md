@@ -23,7 +23,7 @@
 > For daily use, it's a transparent memory dashboard that stays silent in the background until you turn it on; for tinkerers — **zero npm dependencies, built-in SQLite, 6 readable source files ready to hack on.**
 
 > [!NOTE]
-> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.3.0`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
+> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.3.1`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
 
 ---
 
@@ -184,7 +184,8 @@ Prefix: `mneme_` · Plugin ID: `mneme` · Management route: `/api/mneme` · Head
 | Tool | Arguments (strings) | Behavior |
 | --- | --- | --- |
 | `mneme_submit` | `kind`, `topic`, `body`, `quote` | Submits a candidate; `quote` must be a contiguous substring of the owner's message in the current turn. Returns ID and status (not guaranteed active immediately). |
-| `mneme_recall` | `query`, optional `include_history` (`"true"` / `"false"`) | Returns `{ results, meta }` (plus `message` when nothing matches). Each item keeps existing fields and adds `ageDays`, optional `similar` / `foldedIds` for near-duplicate folding, `pendingCheck` / `note` for past-dated plans, and `history` / `expiredDays` when `include_history="true"`. `meta` reports `terms`, `activeTotal`, `matched`, `folded`, and optional `historyHint`. Folded IDs are also added to the current turn's recalled set. |
+| `mneme_recall` | `query`, optional `include_history` (`"true"` / `"false"`), optional `limit` (`"1"`–`"20"`, default `"5"`) | Returns `{ results, meta }` (plus `message` when nothing matches). Each item keeps existing fields and adds `ageDays`, optional `where` (`{ date, channel?, seq, session }` locator; omitted for non-session sources; full transcripts are never included by default), `viaQuote: true` when matched only in citation quotes (weighted lower than topic/body), optional `similar` / `foldedIds` for near-duplicate folding, `pendingCheck` / `note` for past-dated plans, and `history` / `expiredDays` when `include_history="true"`. `meta` reports `terms`, `activeTotal`, `matched`, `folded`, `note` (clarifying that `matched` counts memory notes, not event occurrences), and optional `historyHint`. Folded IDs are also added to the current turn's recalled set. |
+| `mneme_source` | `id`, optional `around` (`"0"`–`"3"`, default `"1"`) | On-demand, read-only lookup of the original user message and `around` neighboring user messages from the local `~/.dsh/sessions` transcript (`session.v4.jsonl.zstd`), capped at 6000 UTF-8 bytes with `</system-reminder>` stripped. Requires `id` to be recalled in the current turn and an authorized owner turn. Not called by default—use only when the quote or context is needed. Session transcripts are private local data. |
 | `mneme_correct` | `id`, `body`, `quote` | Requires `id` to be recalled in the current turn. Replaces on correction; empty `body` revokes and blocks ordinary re-insertion on the same topic while keeping revision history. |
 | `mneme_expire` | `id`, `quote` | Requires `id` to be recalled in the current turn. Requests background review for ended matters without permanently blocking the topic. Unavailable when review is off. |
 

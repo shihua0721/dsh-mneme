@@ -128,6 +128,25 @@ export function tokenize(q){
  const terms=norm(q).match(/[a-z0-9_-]{2,}|[\p{Script=Han}]+/gu)||[]
  return [...new Set(terms.flatMap(t=>t.length<3||/^[a-z0-9]/.test(t)?[t]:Array.from(t.slice(1),(_,i)=>t.slice(i,i+2))))].slice(0,90)
 }
+const dateFormatters=new Map()
+export function formatDateTime(ts,timeZone='Asia/Taipei'){
+ let fmt=dateFormatters.get(timeZone)
+ if(!fmt){
+  fmt=new Intl.DateTimeFormat('en-CA',{timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  dateFormatters.set(timeZone,fmt)
+ }
+ const parts=Object.fromEntries(fmt.formatToParts(new Date(ts)).map(p=>[p.type,p.value]))
+ return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`
+}
+export function parseSourceLocator(src){
+ if(typeof src!=='string')return null
+ const m=/^([^:\s]+):(\d+)$/.exec(src.trim())
+ if(!m||m[1]==='manual')return null
+ const seq=Number(m[2])
+ if(!Number.isSafeInteger(seq))return null
+ const sessionId=m[1]
+ return {sessionId,shortSession:sessionId.replace(/^session-/,'').slice(0,8),seq}
+}
 const planCue=/(?:将|打算|计划|预计|准备|下周|明天)/
 export function detectPendingCheck(body,now=Date.now(),ts=now){
  if(typeof body!=='string'||!planCue.test(body))return false
@@ -156,6 +175,7 @@ export function open(file){
  CREATE TABLE IF NOT EXISTS signals(sid TEXT,mid TEXT PRIMARY KEY,channel TEXT,ts INTEGER,bytes INTEGER DEFAULT 0,calls INTEGER DEFAULT 0,model TEXT,submitted INTEGER DEFAULT 0,rejected INTEGER DEFAULT 0,filled INTEGER DEFAULT 0);
  CREATE INDEX IF NOT EXISTS notes_lookup ON notes(state,ts);
  CREATE INDEX IF NOT EXISTS notes_by_topic ON notes(kind,topic,state,ts);
+ CREATE TABLE IF NOT EXISTS citations(id TEXT PRIMARY KEY,quote TEXT,channel TEXT);
  CREATE TABLE IF NOT EXISTS lifecycle_evidence(old_id TEXT PRIMARY KEY,src TEXT,quote TEXT,event_ts INTEGER);
  CREATE TABLE IF NOT EXISTS tidy_suggestions(id TEXT PRIMARY KEY,action TEXT,ids TEXT,reason TEXT,created INTEGER,state TEXT,superseded_by TEXT,basis TEXT);`)
  const tidyCols=new Set(db.prepare('PRAGMA table_info(tidy_suggestions)').all().map(c=>c.name))
@@ -232,12 +252,47 @@ export function open(file){
   if(!old||old.body!==prior.body||old.ts!==prior.ts||old.topic!==prior.topic||old.kind!==prior.kind)return false
   retire(old,'expired',null,ev);return true
  })}
- function recall(q,{limit=5,includeExpired=false,now=Date.now()}={}){
+ let signalCache={sig:'',map:new Map()}
+ let quoteCache={sig:'',map:new Map()}
+ function getChannelMap(){
+  const stat=db.prepare('SELECT count(*) c,coalesce(max(rowid),0) m FROM signals').get()
+  const sig=`${stat.c}:${stat.m}`
+  if(signalCache.sig!==sig){
+   const map=new Map()
+   for(const r of db.prepare('SELECT mid,channel FROM signals WHERE channel IS NOT NULL').all()){
+    if(r.channel)map.set(r.mid,r.channel)
+   }
+   signalCache={sig,map}
+  }
+  return signalCache.map
+ }
+ function getQuoteMap(){
+  const stat=db.prepare('SELECT count(*) c,coalesce(max(rowid),0) m FROM citations').get()
+  const sig=`${stat.c}:${stat.m}`
+  if(quoteCache.sig!==sig){
+   const map=new Map()
+   for(const r of db.prepare('SELECT id,quote FROM citations WHERE quote IS NOT NULL').all()){
+    if(r.quote)map.set(r.id,norm(r.quote))
+   }
+   quoteCache={sig,map}
+  }
+  return quoteCache.map
+ }
+ function recall(q,{limit=5,includeExpired=false,now=Date.now(),timeZone='Asia/Taipei'}={}){
   const DAY=86400000
   const terms=tokenize(q),activeRows=all(now),activeTotal=activeRows.length
   const threshold=terms.length>4?2:1
-  const scoreRow=r=>{const v=norm(r.topic+r.body+r.id);return terms.reduce((a,k)=>a+Number(v.includes(k)),0)}
-  const decorate=(r,history)=>{
+  const channelMap=getChannelMap(),quoteMap=getQuoteMap()
+  const scoreRow=r=>{
+   const v=norm(r.topic+r.body+r.id),nq=quoteMap.get(r.id)||''
+   let bodyHits=0,quoteHits=0
+   for(const k of terms){
+    if(v.includes(k))bodyHits++
+    else if(nq&&nq.includes(k))quoteHits++
+   }
+   return {rawScore:bodyHits+quoteHits*0.5,bodyHits,quoteHits,totalHits:bodyHits+quoteHits}
+  }
+  const decorate=(r,history,viaQuote=false)=>{
    const ageDays=Math.max(0,Math.floor((now-r.ts)/DAY))
    const pendingCheck=detectPendingCheck(r.body,now,r.ts)
    let expiredDays
@@ -245,21 +300,34 @@ export function open(file){
     const expAt=r.expires>0&&r.expires<=now?r.expires:(db.prepare("SELECT at FROM revisions WHERE old_id=? AND action='expired' ORDER BY at DESC LIMIT 1").get(r.id)?.at??r.ts)
     expiredDays=Math.max(0,Math.floor((now-expAt)/DAY))
    }
+   const loc=parseSourceLocator(r.src)
+   let where
+   if(loc){
+    const ch=channelMap.get(hash(r.src))
+    where={date:formatDateTime(r.ts,timeZone),...(ch?{channel:ch}:{}),seq:loc.seq,session:loc.shortSession}
+   }
    return {
     ...r,
     ageDays,
+    ...(where?{where}:{}),
+    ...(viaQuote?{viaQuote:true}:{}),
     ...(history?{history:true,expiredDays}:{}),
     ...(pendingCheck?{pendingCheck:true,note:'可能已发生，待核对'}:{})
    }
   }
-  const activeHits=terms.length?activeRows.map(r=>({row:decorate(r,false),rawScore:scoreRow(r)})).filter(x=>x.rawScore>=threshold):[]
+  const matchRows=(rows,history)=>terms.length?rows.map(r=>{
+   const sc=scoreRow(r)
+   if(sc.totalHits<threshold)return null
+   return {row:decorate(r,history,sc.bodyHits===0&&sc.quoteHits>0),rawScore:sc.rawScore,totalHits:sc.totalHits}
+  }).filter(Boolean):[]
+  const activeHits=matchRows(activeRows,false)
   const expiredRows=terms.length?allExpired(now):[]
-  const expiredHits=terms.length?expiredRows.map(r=>({row:decorate(r,true),rawScore:scoreRow(r)})).filter(x=>x.rawScore>=threshold):[]
+  const expiredHits=matchRows(expiredRows,true)
   const combined=includeExpired?[...activeHits,...expiredHits]:activeHits
   for(const h of combined){
    h.score=h.rawScore-(h.row.history?0.5:0)-(h.row.pendingCheck?0.25:0)
   }
-  combined.sort((a,b)=>b.score-a.score||b.row.ts-a.row.ts||a.row.id.localeCompare(b.row.id))
+  combined.sort((a,b)=>b.score-a.score||Number(Boolean(a.row.viaQuote))-Number(Boolean(b.row.viaQuote))||b.row.ts-a.row.ts||a.row.id.localeCompare(b.row.id))
   const groups=[]
   for(const h of combined){
    const g=groups.find(x=>Boolean(x.items[0].row.history)===Boolean(h.row.history)&&x.items.some(it=>isDuplicate(it.row,h.row)))
@@ -270,7 +338,7 @@ export function open(file){
    const sorted=[...g.items].sort((a,b)=>b.row.ts-a.row.ts||a.row.id.localeCompare(b.row.id))
    const rep=sorted[0].row,foldedIds=sorted.slice(1).map(x=>x.row.id)
    return {rep,foldedIds,score:g.score}
-  }).sort((a,b)=>b.score-a.score||b.rep.ts-a.rep.ts||a.rep.id.localeCompare(b.rep.id)).slice(0,limit)
+  }).sort((a,b)=>b.score-a.score||Number(Boolean(a.rep.viaQuote))-Number(Boolean(b.rep.viaQuote))||b.rep.ts-a.rep.ts||a.rep.id.localeCompare(b.rep.id)).slice(0,limit)
   const folded=page.reduce((acc,g)=>acc+g.foldedIds.length,0)
   const results=page.map(({rep,foldedIds})=>foldedIds.length?{...rep,similar:`另有 ${foldedIds.length} 条相似`,foldedIds}:rep)
   const maxActiveScore=activeHits.length?Math.max(...activeHits.map(h=>h.rawScore)):0
@@ -279,6 +347,7 @@ export function open(file){
   const showHistoryHint=!includeExpired&&expiredHits.length>0&&maxExpiredScore>=minExpiredHits&&(activeHits.length===0||maxExpiredScore>maxActiveScore)
   const meta={
    terms,activeTotal,matched:combined.length,folded,
+   note:'matched为命中的记忆条数，不等于事件发生次数（单条记忆可能概括多次，多条记忆也可能指同一件事）',
    ...(showHistoryHint?{historyHint:`另有${expiredHits.length}条已降级的相关记录，可用include_history查`}:{})
   }
   return results.length?{results,meta}:{results:[],message:`未命中（库内可检索 ${activeTotal} 条，已搜 topic/body）`,meta}

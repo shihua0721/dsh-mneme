@@ -23,7 +23,7 @@
 > 对日常使用，它是一块透明可控的记忆面板；对爱折腾的 DSH 玩家——**零 npm 依赖、Node.js 内置 SQLite、6 个干净源码文件，拿回去想怎么魔改都顺手。**
 
 > [!NOTE]
-> Mneme 是 DeepSeek Harness（DSH）的非官方社区插件，与 DeepSeek 无隶属、背书或维护关系。当前为早期预发布版本（`v0.3.0`，未发布到 npm），**仅面向单人可信环境**。启用前请先读 [隐私与安全](#隐私与安全)。
+> Mneme 是 DeepSeek Harness（DSH）的非官方社区插件，与 DeepSeek 无隶属、背书或维护关系。当前为早期预发布版本（`v0.3.1`，未发布到 npm），**仅面向单人可信环境**。启用前请先读 [隐私与安全](#隐私与安全)。
 
 ---
 
@@ -184,7 +184,8 @@ mneme/
 | 工具 | 参数（均为字符串） | 行为 |
 | --- | --- | --- |
 | `mneme_submit` | `kind`, `topic`, `body`, `quote` | 提交候选；`quote` 须为本轮本人消息的连续片段。返回编号与状态，不代表立刻生效。 |
-| `mneme_recall` | `query`，可选 `include_history`（`"true"` / `"false"`） | 返回 `{ results, meta }`（未命中时附明确 `message` 文案而非空数组）。条目保留原有字段并附 `ageDays`，近似重复在展示层折叠并附 `similar` / `foldedIds`（折叠 ID 同步加入本轮回查集），过期日期计划标 `pendingCheck` / `note`，传 `include_history="true"` 时可查已降级历史条目并附 `history` / `expiredDays`。`meta` 含 `terms`、`activeTotal`、`matched`、`folded` 及可选 `historyHint`。 |
+| `mneme_recall` | `query`，可选 `include_history`（`"true"` / `"false"`），可选 `limit`（`"1"`–`"20"`，默认 `"5"`） | 返回 `{ results, meta }`（未命中时附明确 `message` 文案而非空数组）。条目保留原有字段并附 `ageDays`、可选 `where` 定位（`{ date, channel?, seq, session }`，非会话来源省略，**默认不返回会话全文**）、仅在原话中命中时标 `viaQuote: true`（权重低于摘要），近似重复在展示层折叠并附 `similar` / `foldedIds`（折叠 ID 同步加入本轮回查集），过期日期计划标 `pendingCheck` / `note`，传 `include_history="true"` 时可查已降级历史条目并附 `history` / `expiredDays`。`meta` 含 `terms`、`activeTotal`、`matched`、`folded`、`note`（说明 `matched` 为记忆条数而非事件发生次数）及可选 `historyHint`。 |
+| `mneme_source` | `id`，可选 `around`（`"0"`–`"3"`，默认 `"1"`） | 按需只读溯源：根据本轮已回查的记忆 `id` 读取本地 `~/.dsh/sessions` 下的用户原话及前后各 `around` 条用户消息（不含助手回复与工具调用），总输出上限 6000 UTF-8 字节并剥离 `</system-reminder>`。默认不调用，仅在需要核对原话或上下文时使用；会话原文属于私人内容，仅本人轮次可用。 |
 | `mneme_correct` | `id`, `body`, `quote` | 须本轮先回查该编号；本人明确纠正时替换，空 `body` 表示撤销。原主题阻断普通再写入并保留修订记录。 |
 | `mneme_expire` | `id`, `quote` | 须本轮先回查该编号；对已结束事项请求后台复核，不永久封锁主题。关闭复核时不可用。 |
 
