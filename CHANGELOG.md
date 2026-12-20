@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-12-20 (pre-release)
+
+### Added
+
+- Three built-in skins with inline SVG scenes. Mneme and Psyche share the `fia-skin` preference across browser tabs on the same origin. No changes to memory storage, APIs, or prompt injection.
+- 新增黄昏神殿、爱琴海晨光、星夜与蝴蝶（默认）三套皮肤，场景使用内联 SVG。Mneme 与 Psyche 通过 `fia-skin` 在同源标签页间同步选择。记忆存储、接口和提示词注入不变。
+
 ## [0.3.1] - 2026-12-18 (pre-release)
 
 ### Added

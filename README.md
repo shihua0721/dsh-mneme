@@ -23,7 +23,7 @@
 > For daily use, it's a transparent memory dashboard that stays silent in the background until you turn it on; for tinkerers — **zero npm dependencies, built-in SQLite, 6 readable source files ready to hack on.**
 
 > [!NOTE]
-> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.3.1`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
+> Unofficial community plugin for DeepSeek Harness (DSH) — not affiliated with, endorsed by, or maintained by DeepSeek. Early pre-release (`v0.4.0`, not published to npm), built **strictly for single-user trusted environments**. Read [Privacy & Safety](#privacy--safety) before enabling.
 
 ---
 
@@ -40,9 +40,11 @@ No vector database. No mystery edits. No background API calls unless you explici
 - **Compact context, less token waste** — Five drawers compile into a tight summary budget (`400–2000` bytes, default `1800`). Experience notes list topic keywords only and pull full details on demand.
 - **Picky about what it saves** — Long messages (over 500 characters), code blocks, links, and forwarded quotes are skipped automatically so pasted clutter won't pollute your profile.
 - **Silent by default, capped when on** — Background model calls stay off until you allow `providers` and save a chosen model as the owner. Includes basic secret filtering, exponential backoff, retry limits, and a UTC daily call cap.
-- **Zero npm dependencies** — Runs straight on Node.js's built-in `node:sqlite`, with 23 offline tests that finish in under a second.
+- **Zero npm dependencies** — Runs on Node.js's built-in `node:sqlite` and includes offline tests.
 
 ## Preview
+
+Use the three dots in the Mneme header to choose **Temple at Dusk**, **Aegean Morning**, or **Starry Night & Butterflies** (default). Your browser saves the choice in `localStorage` under `fia-skin` and syncs it with Psyche in other tabs on the same origin. The screenshots below show the previous theme.
 
 <table>
   <tr>
